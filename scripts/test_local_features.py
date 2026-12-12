@@ -19,11 +19,11 @@ from test_apk_validation import native_certificate_hash
 
 
 KEY_FIELDS = {
-    "Landroidx/media3/თ;->Ԫ:Ljava/lang/String;": "salt_player_pro",
-    "Landroidx/media3/თ;->ԫ:Ljava/lang/String;": "salt_player_pro_purchased_2",
+    "Landroidx/media3/ම;->Ԫ:Ljava/lang/String;": "salt_player_pro",
+    "Landroidx/media3/ම;->ԫ:Ljava/lang/String;": "salt_player_pro_purchased_2",
 }
 LOCAL_KEYS = set(KEY_FIELDS.values()) | {"audiophile_pack"}
-MMKV_GETTER = "Lcom/salt/music/App$Companion;->Ԫ()Lcom/tencent/mmkv/MMKV;"
+MMKV_GETTER = "Lcom/salt/music/App$Companion;->ԫ()Lcom/tencent/mmkv/MMKV;"
 MMKV_SETTER = "Lcom/tencent/mmkv/MMKV;->ށ(Ljava/lang/String;Z)V"
 
 
@@ -133,12 +133,12 @@ class LocalFeatureTests(unittest.TestCase):
         initializer = instructions(self.patched["<clinit>()V"])
         call = f"invoke-static {{}}, {CONFIG_CLASS}->{HELPER_NAME}()V"
         self.assertEqual(initializer.count(call), 1)
-        for field in ("ދ", "ތ", "ގ"):
-            assignment = next(i for i, line in enumerate(initializer) if f"->{field}:Landroidx/media3/sp0;" in line)
+        for field in ("ގ", "ޏ", "ޑ"):
+            assignment = next(i for i, line in enumerate(initializer) if f"->{field}:Landroidx/media3/yq0;" in line)
             self.assertLess(initializer.index(call), assignment)
 
     def test_deactivation_cannot_turn_the_local_flags_off(self):
-        for name in ("ނ", "ރ", "އ"):
+        for name in ("ފ", "ދ", "ޏ"):
             self.assertEqual(instructions(self.patched[f"{name}(Z)V"])[0], "const/4 p0, 0x1")
 
     def test_only_the_requested_configuration_methods_change(self):
@@ -147,7 +147,7 @@ class LocalFeatureTests(unittest.TestCase):
             patched = normalized(self.patched[name])
             if name == "<clinit>()V":
                 patched.remove(f"invoke-static {{}}, {CONFIG_CLASS}->{HELPER_NAME}()V")
-            elif name in ("ނ(Z)V", "ރ(Z)V", "އ(Z)V"):
+            elif name in ("ފ(Z)V", "ދ(Z)V", "ޏ(Z)V"):
                 self.assertEqual(patched[1], "const/4 p0, 0x1")
                 del patched[1]
             self.assertEqual(normalized(original), patched, name)

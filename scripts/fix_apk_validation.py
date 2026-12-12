@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Retarget Salt Player 12.6.0's native certificate check to a rebuild key.
+"""Retarget Salt Player 12.9.0's native certificate check to a rebuild key.
 
 This changes the expected certificate hash, not the check or its callers.
 Only the exact original arm64 library is accepted as input.
@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 ORIGINAL_LIBRARY_SHA256 = (
-    "9b0b72d4daee77f59b7018f2f4fbca930ca517aea3cdd68d77d0b26cabf3299f"
+    "0ab41b04ec73aa65dbc2f4d2469d12cf726f05fd8bef1312fbb401cb71dd0de9"
 )
 LIBRARY_ENTRY = "lib/arm64-v8a/libexp82464.so"
 ORIGINAL_CERTIFICATE_HASH = 0xBA4870D3
@@ -96,7 +96,7 @@ def signature_hash(certificate):
 
 def retarget_library(original, certificate):
     if hashlib.sha256(original).hexdigest() != ORIGINAL_LIBRARY_SHA256:
-        raise ValueError("Not the original Salt Player 12.6.0 arm64 validation library")
+        raise ValueError("Not the original Salt Player 12.9.0 arm64 validation library")
     patched = bytearray(original)
     expected = signature_hash(certificate)
     # getCacheVersion() returns this base + 1 on the normal release path.

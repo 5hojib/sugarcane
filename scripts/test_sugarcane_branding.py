@@ -17,9 +17,6 @@ from test_local_features import LOCAL_KEYS, instructions, methods, run_defaults
 
 
 ALLOWED_CHANGED_ENTRIES = {
-    "META-INF/MANIFEST.MF",
-    "META-INF/SALT.RSA",
-    "META-INF/SALT.SF",
     "assets/src/en/privacy_policy.txt",
     "assets/src/en/terms_of_use_for_software.txt",
     "assets/src/zh-CN/terms_of_use_for_software.txt",
@@ -74,7 +71,7 @@ class SugarcaneBrandingTests(unittest.TestCase):
 
     def test_local_feature_defaults_are_preserved(self) -> None:
         self.assertEqual(run_defaults(self.helper, {}), dict.fromkeys(LOCAL_KEYS, True))
-        for name in ("ނ", "ރ", "އ"):
+        for name in ("ފ", "ދ", "ޏ"):
             self.assertEqual(
                 instructions(self.final_config[f"{name}(Z)V"])[0],
                 "const/4 p0, 0x1",
@@ -100,7 +97,7 @@ class SugarcaneBrandingTests(unittest.TestCase):
             baseline = before.read("classes.dex")
             final = after.read("classes.dex")
         self.assertEqual(final[:8], baseline[:8])
-        self.assertEqual(final[:8], b"dex\n035\0")
+        self.assertEqual(final[:8], b"dex\n037\0")
         self.assertEqual(
             struct.unpack_from("<I", final, 0x58)[0],
             struct.unpack_from("<I", baseline, 0x58)[0],
