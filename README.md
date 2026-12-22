@@ -1,28 +1,28 @@
-# Sugarcane 12.9.0
+# Sugarcane 13.0.0
 
 English-localized and Sugarcane-branded rebuild of Salt Player, based on:
 
-- Original APK: `12.9.0-2026121004-official-arm64-v8a.apk`
-- SHA-256: `46de8ba326a6fb8356a19a5b9fccaa4ff68611655b200a2604ae3f216f54fbf8`
+- Original APK: `13.0.0-2026122201-official-arm64-v8a.apk`
+- SHA-256: `e76af7fe5c83c0386963a9f171628db015db0afa84ad3eeef6f3f2fa22e38d43`
 
 ## Downloads
 
 APK binaries are published in the
-[v12.9.0-stable release](https://github.com/5hojib/sugarcane/releases/tag/v12.9.0-stable)
+[v13.0.0-stable release](https://github.com/5hojib/sugarcane/releases/tag/v13.0.0-stable)
 rather than stored on the default branch.
 
 The package ID remains `com.salt.music`, and the public test signing key remains
 unchanged, so this APK updates the previous stable English build without data
-loss. Its version code (`2026121004`) is higher than the 12.6.0 build's
-(`2026110201`).
+loss. Its version code (`2026122201`) is higher than the 12.9.0 build's
+(`2026121004`).
 
 | Release asset | Notes |
 | --- | --- |
-| [`Sugarcane-12.9.0-2026121004-stable.apk`](https://github.com/5hojib/sugarcane/releases/download/v12.9.0-stable/Sugarcane-12.9.0-2026121004-stable.apk) | Stable build with bundled Pro and Audiophile options locally available |
+| `Sugarcane-13.0.0-2026122201-stable.apk` | Stable build with bundled Pro and Audiophile options locally available |
 
 SHA-256:
 
-- Sugarcane stable build: `3a43417a6be2b09735a1cb6fbfcf0743165fdd4f08024dc29903c9f294206ad2`
+- Sugarcane stable build: `370d4ad855179a0dbcc26211925a39a4d0108ab00867318ed3622095b9852b1a`
 
 `salt.keystore` remains in the source tree for reproducible rebuilds (alias
 `salt`, store/key password `saltpass`). Treat it as a public test key.
@@ -32,94 +32,94 @@ SHA-256:
 The first English rebuild installed successfully but was rejected when opened.
 `AudioConfig.getCacheVersion()` in `lib/arm64-v8a/libexp82464.so` still returned
 the original certificate's Android `Signature.hashCode()` (`0xba4870d3`), while
-the rebuild's certificate hash is `0x64219e6c`. In 12.9.0 the library bytes
-changed (a new build ID; SHA-256
-`0ab41b04ec73aa65dbc2f4d2469d12cf726f05fd8bef1312fbb401cb71dd0de9`), but the
-getter and the two constant-load instructions are at the same offsets with the
-same expected upstream hash.
+the rebuild's certificate hash is `0x64219e6c`. In 13.0.0 the library bytes
+changed again (SHA-256
+`6b9058ba43320403787fad9b46dca5f4fd9903cd20d7c5dd7918c6fe571e8d00`), but the
+getter and the two constant-load instructions are at the same offsets
+(`0x1a1c`/`0x1a24`) with the same expected upstream hash.
 
 The startup-validation fix itself changes only the two native instructions that
 load that expected value. It does not disable validation or change paid-feature
 logic; the Sugarcane branding changes are documented separately below.
 
 It uses the same package and signing key as the previous English build (with
-the 12.9.0 version code), so **install it over that build to preserve app
+the 13.0.0 version code), so **install it over that build to preserve app
 data**. The signing key was published with the first rebuild; treat it as a
 public test key, not a private or official developer credential.
 
 ## Local-feature availability
 
 The Sugarcane APK initializes these three local configuration flags as enabled
-before the app loads them:
+when they are loaded:
 
 - `salt_player_pro`
 - `salt_player_pro_purchased_2`
 - `audiophile_pack`
 
-Their setters also clamp the values to `true`, so purchase refresh or a UI
-deactivation action cannot switch the local availability flags off. This makes
-the bundled Pro UI/effects and Audiophile Pack gates (including Morvanium and
-USB DAC controls) locally available on fresh installs and upgrades.
+Their setters are also clamped on, so purchase refresh or a UI deactivation
+action cannot switch the local availability flags off. This makes the bundled
+Pro UI/effects and Audiophile Pack gates (including Morvanium and USB DAC
+controls) locally available on fresh installs and upgrades.
 
-This does **not** fabricate a store receipt, account, server entitlement, or
-payment record, and it cannot grant access to services enforced by a remote
-server. Feature settings remain under user control: Morvanium auto-mix, USB
-exclusive output, reverse playback, visual effects, and similar options are
-available but are not forcibly switched on. Android permissions, device support,
-privacy consent, and hardware checks are also unchanged.
+The upstream primary DEX is exactly at the 65,536-method limit, so this patch
+adds instructions only and never adds a method. It does **not** fabricate a
+store receipt, account, server entitlement, or payment record, and it cannot
+grant access to services enforced by a remote server. Feature settings remain
+under user control: Morvanium auto-mix, USB exclusive output, reverse playback,
+visual effects, and similar options are available but are not forcibly switched
+on. Android permissions, device support, privacy consent, and hardware checks
+are also unchanged.
 
 ## What changed
 
-- Translated Chinese UI/format strings in `resources.arsc` to English (886 keys
-  reused from the 12.6.0 English build, two Honor strings re-translated after
-  upstream wording changes, and 75 new keys translated manually in 12.9.0).
-- Rewrote hardcoded Chinese string literals inside `classes.dex`, `classes2.dex`,
-  and `classes3.dex` (340 unique literals, 379 occurrences; in 12.9.0 all of them
-  are in the primary DEX).
+- Translated Chinese UI/format strings in `resources.arsc` to English: 936
+  keys reused unchanged from the 12.9.0 English build, 10 re-translated after
+  upstream wording changes, and 411 new keys translated manually in 13.0.0
+  (1,357 keys total).
+- Rewrote 190 unique hardcoded Chinese string literals inside the DEX files
+  (212 occurrences), reusing the previous English mapping. All of them are in
+  the primary DEX in 13.0.0.
 - Removed the `zh` resource/config locale directories, including the Compose
   `values-zh` asset, so Chinese locales fall back to the default English
   resources.
-- Replaced Chinese legal text under `assets/src/zh-CN/` with English (the upstream
-  text is unchanged since 12.6.0).
+- Replaced Chinese legal text under `assets/src/zh-CN/` with English (the
+  upstream text is unchanged since 12.9.0 apart from line endings).
 - Cleaned Chinese values out of the `values-ug` (Uyghur) resource set, which
-  previously contained untranslated Chinese (280 values in 12.9.0).
+  previously contained untranslated Chinese (272 values in 13.0.0).
 - Changed the launcher/app label to **Sugarcane** in every packaged locale.
 - Replaced human-facing Salt Player branding in resources, legal assets,
   hardcoded DEX strings, and native display text.
 
-Preserved as-is: Japanese song titles, the Japanese language label, and three
-encrypted DEX string pools. Native-library text and encrypted runtime strings
-were not comprehensively localized; the earlier plaintext scans did not cover
-them. Compatibility identifiers, the package ID, signing certificate, format
-markers, and working upstream URLs intentionally retain their original values.
+Preserved as-is: Japanese song titles, the Japanese language label, the
+encrypted DEX string pools, shader source, and Chinese aliases/regexes used by
+the lyric metadata parsers (translating those would stop Chinese-tagged lyric
+files from parsing). The one remaining CJK resource value is a reverse-playback
+example that quotes Japanese and Chinese song titles. Native-library text and
+encrypted runtime strings were not comprehensively localized. Compatibility
+identifiers, the package ID, signing certificate, format markers, and working
+upstream URLs intentionally retain their original values.
 
 ## Verification
 
 - `apksigner verify`: v2 and v3 signatures valid.
 - `zipalign -c -p 4`: aligned.
 - Apktool/baksmali re-decodes all DEX files of the final APK without errors.
-- Plaintext resource/asset and DEX scans found no untranslated Chinese in the
-  scanned text, excluding the preserved Japanese text and encrypted pools (the
-  only remaining CJK literals are the two Japanese song titles, the Japanese
-  language label, and the three encrypted pools).
-- Seven ARM64 regression tests execute the native hash getter with Unicorn,
+- Resource strings: 1,357 keys, one remaining CJK value (the reverse-playback
+  example with song titles); `values-ug` has no remaining CJK values.
+- Five ARM64 regression tests execute the native hash getter with Unicorn,
   reproduce the previous certificate mismatch, and confirm the fixed getter
   matches the rebuild certificate while differing from other certificates.
-- Native regression checks confirm the certificate getter still matches the
-  rebuild certificate after the branding-only native text update.
-- Eight local-feature tests confirm the three availability flags initialize to
-  true on fresh installs and upgrades, cannot be disabled through their setters,
-  and do not alter unrelated preferences or consent values.
-- Eight Sugarcane branding regression tests confirm the app label, visible-string
-  replacement, unchanged package manifest and secondary DEX files, local-feature
-  defaults, DEX 037 format (preserved from upstream by the apktool assembly),
-  signing certificate, and native startup validation.
-- Stage payload checks confirm the startup fix changes only
-  `lib/arm64-v8a/libexp82464.so`, the local-feature patch changes only
-  `classes.dex`, and the branding patch changes only `classes.dex`,
-  `resources.arsc`, the native library, and the legal assets.
+- Five local-feature tests confirm the three availability flags are forced on
+  at load, their setters cannot turn them off, the patch is reproducible from
+  the pinned baseline, and no method is added or removed.
+- Seven Sugarcane branding regression tests confirm the app label, visible
+  string replacement, unchanged manifest and DEX class inventory, the 65,536
+  method count, DEX 037 output, signing certificate, native startup validation,
+  and native branding replacement.
+- The primary DEX keeps `method_ids_size` at 65,536; upstream is DEX 035 and
+  the apktool output is DEX 037 (supported by the app's minSdk 24).
 
-**Limit:** the 12.9.0 rebuild was not run through an emulator launch (no
+**Limit:** the 13.0.0 rebuild was not run through an emulator launch (no
 emulator or device was available in the build environment); the 12.6.0 base
 build previously passed an Android 11 startup smoke test. Static APK checks
 and CPU emulation separately verify the final payload and native validation
@@ -165,44 +165,42 @@ python3 scripts/fix_apk_validation.py libexp82464-original.so previous-english.a
 ```
 
 Replace that library in the translated apktool working directory, rebuild,
-zipalign, and sign with the **same** key. Then install `unicorn==2.1.4` in a Python
-environment and run:
+zipalign, and sign with the **same** key. Then install `unicorn==2.1.4` in a
+Python environment and run:
 
 ```sh
-python3 scripts/test_apk_validation.py original.apk fixed-english.apk previous-english.apk
+python3 scripts/test_apk_validation.py original.apk fixed-english.apk
 ```
 
 ### Reproduce the local-feature patch and tests
 
-After apktool-decodes the standard translated APK, patch its exact
-`androidx/media3/ō.smali` baseline (class `Landroidx/media3/ō;`, keys in
-`Landroidx/media3/ම;`, AppConfig setters `ފ`/`ދ`/`ޏ`) and reassemble it:
+After apktool-decodes the standard translated APK, patch the settings class and
+the purchase-state setter:
 
 ```sh
-python3 scripts/enable_local_features.py AppConfig-original.smali AppConfig-patched.smali
+python3 scripts/enable_local_features.py \
+  વ-original.smali u41-original.smali વ-patched.smali u41-patched.smali
 ```
 
-Replace the class in the disassembly tree with the patched output, assemble
-`classes.dex`, rebuild, zipalign, and sign with the same key. To test the rebuilt
-variant (after installing `unicorn==2.1.4`):
+Replace both classes in the disassembly tree, assemble `classes.dex`, rebuild,
+zipalign, and sign with the same key. To test the patch (after installing
+`unicorn==2.1.4`):
 
 ```sh
 python3 scripts/test_local_features.py \
-  fixed-english.apk local-features.apk \
-  AppConfig-original.smali AppConfig-redecoded-from-local-features.smali
+  વ-original.smali વ-patched.smali u41-original.smali u41-patched.smali
 ```
 
 ## Rebuild summary
 
 1. `apktool d` (full decode, smali 3.0.9) of the upstream APK.
-2. Merge/translate `res/values*/strings.xml` (961 keys: 886 reused from the
-   12.6.0 English build, 2 re-translated after upstream wording changes, 75 new
-   keys translated manually; 280 Chinese `values-ug` fallbacks replaced with the
-   English defaults, `values-zh` removed).
-3. Patch 340 unique hardcoded DEX literals (379 occurrences) in the baksmali
-   output, preserving the Japanese titles/label and the encrypted string pools.
-   The local-feature and branding stages are then applied in sequence as
-   described above, rebuilding and signing an intermediate APK at each stage.
+2. Merge/translate `res/values*/strings.xml` (1,357 keys: 936 reused, 10
+   re-translated, 411 translated manually; 272 Chinese `values-ug` fallbacks
+   replaced with the English defaults, `values-zh` removed).
+3. Patch 190 unique hardcoded DEX literals (212 occurrences) in the baksmali
+   output, preserving the Japanese titles/label, encrypted string pools, and
+   lyric-parser aliases. The local-feature and branding stages are then applied
+   in sequence.
 4. Rebuild with apktool 2.11.1 (restoring the original 8-byte `classes100.dex`
    placeholder, which apktool otherwise fills with a duplicate of the primary
    DEX), `zipalign -p 4`, `apksigner` (v1 disabled, v2/v3 enabled).
@@ -212,4 +210,4 @@ python3 scripts/test_local_features.py \
 The APK cannot upgrade an official installation because its signing key differs.
 Back up app data before uninstalling the official app. It updates the previous
 English/local-features rebuild because the package and signing key are unchanged
-(the 12.9.0 version code is higher than 12.6.0's).
+(the 13.0.0 version code is higher than 12.9.0's).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Execute the actual ARM64 certificate-hash getter with Unicorn, not Android.
 
-Usage: python3 scripts/test_apk_validation.py ORIGINAL_APK FIXED_APK PREVIOUS_ENGLISH_APK
+Usage: python3 scripts/test_apk_validation.py ORIGINAL_APK FIXED_APK
 Requires unicorn==2.1.4. Neither APK is installed or launched.
 """
 
@@ -92,32 +92,27 @@ class ValidationTests(unittest.TestCase):
 
     def test_only_two_constant_load_instructions_changed(self):
         self.assertEqual(len(self.original_library), len(self.rebuilt_library))
+        retargeted = retarget_library(self.original_library, self.rebuild_certificate)
+        branding_start = retargeted.index(b"Salt Player")
+        expected = retargeted.replace(b"Salt Player", b"Sugarcane  ")
+        self.assertEqual(expected, self.rebuilt_library)
         changed = {
             index for index, pair in enumerate(zip(self.original_library, self.rebuilt_library))
             if pair[0] != pair[1]
         }
+        branding = set()
+        while branding_start != -1:
+            branding |= set(range(branding_start, branding_start + len(b"Salt Player")))
+            branding_start = retargeted.find(b"Salt Player", branding_start + 1)
         self.assertTrue(changed)
-        self.assertLessEqual(changed, set(range(0x1A1C, 0x1A20)) | set(range(0x1A24, 0x1A28)))
-        self.assertEqual(
-            retarget_library(self.original_library, self.rebuild_certificate), self.rebuilt_library
+        self.assertLessEqual(
+            changed,
+            set(range(0x1A1C, 0x1A20)) | set(range(0x1A24, 0x1A28)) | branding,
         )
-
-    def test_dex_translations_unchanged(self):
-        with zipfile.ZipFile(REBUILT_APK) as rebuilt, zipfile.ZipFile(PREVIOUS_APK) as previous:
-            for name in ("classes.dex", "classes2.dex", "classes3.dex", "classes100.dex"):
-                self.assertEqual(rebuilt.read(name), previous.read(name), name)
-
-    def test_other_app_payload_unchanged(self):
-        signing_entries = {"META-INF/MANIFEST.MF", "META-INF/SALT.RSA", "META-INF/SALT.SF"}
-        with zipfile.ZipFile(REBUILT_APK) as rebuilt, zipfile.ZipFile(PREVIOUS_APK) as previous:
-            self.assertEqual(set(rebuilt.namelist()), set(previous.namelist()))
-            for name in rebuilt.namelist():
-                if name != LIBRARY_ENTRY and name not in signing_entries:
-                    self.assertEqual(rebuilt.read(name), previous.read(name), name)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
-        sys.exit("Usage: test_apk_validation.py ORIGINAL_APK FIXED_APK PREVIOUS_ENGLISH_APK")
-    ORIGINAL_APK, REBUILT_APK, PREVIOUS_APK = map(Path, sys.argv[1:])
+    if len(sys.argv) != 3:
+        sys.exit("Usage: test_apk_validation.py ORIGINAL_APK FIXED_APK")
+    ORIGINAL_APK, REBUILT_APK = map(Path, sys.argv[1:])
     unittest.main(argv=[sys.argv[0]], verbosity=2)

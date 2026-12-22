@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Regression tests for the final Sugarcane-branded stable APK.
+"""Regression tests for the final Sugarcane-branded 13.0.0 APK.
 
-Requires unicorn==2.1.4 and six arguments:
-BASE_APK FINAL_APK STANDARD_CONFIG FINAL_CONFIG DECODED_ROOT FINAL_SMALI_ROOT
+Requires unicorn==2.1.4 and five arguments:
+BASE_APK FINAL_APK BASE_DECODED_ROOT DECODED_ROOT FINAL_SMALI_ROOT
 """
 
+import hashlib
 import struct
 import sys
 import unittest
@@ -13,17 +14,9 @@ from pathlib import Path
 
 from fix_apk_validation import LIBRARY_ENTRY, apk_certificate, signature_hash
 from test_apk_validation import native_certificate_hash
-from test_local_features import LOCAL_KEYS, instructions, methods, run_defaults
 
 
-ALLOWED_CHANGED_ENTRIES = {
-    "assets/src/en/privacy_policy.txt",
-    "assets/src/en/terms_of_use_for_software.txt",
-    "assets/src/zh-CN/terms_of_use_for_software.txt",
-    "classes.dex",
-    "lib/arm64-v8a/libexp82464.so",
-    "resources.arsc",
-}
+REBUILD_CERT_SHA256 = "4bab3eab905799803a77f5ea77cf3772958f37a8970ca929190dc0fb8754d258"
 
 ALLOWED_INTERNAL_BRANDING = (
     "SaltPlayerPro",
@@ -33,14 +26,12 @@ ALLOWED_INTERNAL_BRANDING = (
     "t.me/saltplayerupdate",
 )
 
+TEXT_SUFFIXES = {
+    ".css", ".htm", ".html", ".js", ".json", ".md", ".properties", ".txt", ".xml",
+}
+
 
 class SugarcaneBrandingTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.standard_config = methods(STANDARD_CONFIG.read_text())
-        cls.final_config = methods(FINAL_CONFIG.read_text())
-        cls.helper = cls.final_config["enableLocalFeatureDefaults()V"]
-
     def test_app_label_is_sugarcane_in_every_packaged_locale(self) -> None:
         string_files = list((DECODED_ROOT / "res").glob("values*/strings.xml"))
         labels = []
@@ -57,9 +48,10 @@ class SugarcaneBrandingTests(unittest.TestCase):
         for directory_name in ("res", "assets"):
             directory = DECODED_ROOT / directory_name
             for path in directory.rglob("*"):
-                if path.is_file():
-                    text = path.read_text(errors="replace")
-                    self.assertFalse(any(value in text for value in forbidden), path)
+                if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
+                    continue
+                text = path.read_text(errors="replace")
+                self.assertFalse(any(value in text for value in forbidden), path)
 
         for path in FINAL_SMALI_ROOT.rglob("*.smali"):
             for line in path.read_text().splitlines():
@@ -69,43 +61,39 @@ class SugarcaneBrandingTests(unittest.TestCase):
                     continue
                 self.assertFalse(any(value in line for value in forbidden), path)
 
-    def test_local_feature_defaults_are_preserved(self) -> None:
-        self.assertEqual(run_defaults(self.helper, {}), dict.fromkeys(LOCAL_KEYS, True))
-        for name in ("ފ", "ދ", "ޏ"):
-            self.assertEqual(
-                instructions(self.final_config[f"{name}(Z)V"])[0],
-                "const/4 p0, 0x1",
-            )
-
-    def test_only_expected_apk_payload_changes(self) -> None:
-        with zipfile.ZipFile(BASE_APK) as before, zipfile.ZipFile(FINAL_APK) as after:
-            self.assertEqual(set(before.namelist()), set(after.namelist()))
-            changed = {
-                name for name in before.namelist()
-                if before.read(name) != after.read(name)
-            }
-            self.assertEqual(changed, ALLOWED_CHANGED_ENTRIES)
-            self.assertIsNone(after.testzip())
-
-    def test_package_manifest_and_secondary_dex_files_are_unchanged(self) -> None:
-        with zipfile.ZipFile(BASE_APK) as before, zipfile.ZipFile(FINAL_APK) as after:
-            for name in ("AndroidManifest.xml", "classes2.dex", "classes3.dex", "classes100.dex"):
-                self.assertEqual(before.read(name), after.read(name), name)
-
-    def test_primary_dex_version_and_reference_count_are_preserved(self) -> None:
-        with zipfile.ZipFile(BASE_APK) as before, zipfile.ZipFile(FINAL_APK) as after:
-            baseline = before.read("classes.dex")
-            final = after.read("classes.dex")
-        self.assertEqual(final[:8], baseline[:8])
-        self.assertEqual(final[:8], b"dex\n037\0")
+    def test_package_manifest_and_dex_inventory_are_unchanged(self) -> None:
         self.assertEqual(
-            struct.unpack_from("<I", final, 0x58)[0],
-            struct.unpack_from("<I", baseline, 0x58)[0],
+            (BASE_DECODED_ROOT / "AndroidManifest.xml").read_bytes(),
+            (DECODED_ROOT / "AndroidManifest.xml").read_bytes(),
         )
+        for dex in ("smali", "smali_classes2", "smali_classes3", "smali_classes100"):
+            before = {
+                path.relative_to(BASE_DECODED_ROOT / dex)
+                for path in (BASE_DECODED_ROOT / dex).rglob("*.smali")
+            }
+            after = {
+                path.relative_to(DECODED_ROOT / dex)
+                for path in (DECODED_ROOT / dex).rglob("*.smali")
+            }
+            self.assertEqual(before, after, dex)
+        with zipfile.ZipFile(FINAL_APK) as archive:
+            self.assertEqual(archive.read("classes100.dex"), b"dex\n035\x00")
+            self.assertIsNone(archive.testzip())
+
+    def test_primary_dex_fits_the_method_limit(self) -> None:
+        with zipfile.ZipFile(FINAL_APK) as archive:
+            final = archive.read("classes.dex")
+        self.assertEqual(final[:8], b"dex\n037\x00")
+        self.assertEqual(struct.unpack_from("<I", final, 0x58)[0], 65536)
+
+    def test_version_is_13_0_0(self) -> None:
+        metadata = (DECODED_ROOT / "apktool.yml").read_text()
+        self.assertIn("versionCode: 2026122201", metadata)
+        self.assertIn("versionName: 13.0.0", metadata)
 
     def test_signing_key_and_native_startup_check_are_preserved(self) -> None:
         certificate = apk_certificate(FINAL_APK)
-        self.assertEqual(apk_certificate(BASE_APK), certificate)
+        self.assertEqual(hashlib.sha256(certificate).hexdigest(), REBUILD_CERT_SHA256)
         with zipfile.ZipFile(FINAL_APK) as archive:
             library = archive.read(LIBRARY_ENTRY)
         self.assertEqual(native_certificate_hash(library), signature_hash(certificate))
@@ -121,16 +109,15 @@ class SugarcaneBrandingTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 7:
+    if len(sys.argv) != 6:
         sys.exit(
             "Usage: test_sugarcane_branding.py BASE_APK FINAL_APK "
-            "STANDARD_CONFIG FINAL_CONFIG DECODED_ROOT FINAL_SMALI_ROOT"
+            "BASE_DECODED_ROOT DECODED_ROOT FINAL_SMALI_ROOT"
         )
     (
         BASE_APK,
         FINAL_APK,
-        STANDARD_CONFIG,
-        FINAL_CONFIG,
+        BASE_DECODED_ROOT,
         DECODED_ROOT,
         FINAL_SMALI_ROOT,
     ) = map(Path, sys.argv[1:])

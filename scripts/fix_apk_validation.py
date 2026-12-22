@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 ORIGINAL_LIBRARY_SHA256 = (
-    "0ab41b04ec73aa65dbc2f4d2469d12cf726f05fd8bef1312fbb401cb71dd0de9"
+    "6b9058ba43320403787fad9b46dca5f4fd9903cd20d7c5dd7918c6fe571e8d00"
 )
 LIBRARY_ENTRY = "lib/arm64-v8a/libexp82464.so"
 ORIGINAL_CERTIFICATE_HASH = 0xBA4870D3
