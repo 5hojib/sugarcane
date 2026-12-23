@@ -7,8 +7,9 @@ Usage:
 
 --strip-lines removes .line debug directives from smali. Functionality is
 unchanged, but stack traces lose source line numbers.
---remove-japanese-dictionary drops the Kuromoji IPADIC data, which disables
-Japanese lyrics readings, furigana, and romaji.
+--remove-japanese-dictionary drops the Kuromoji IPADIC data. This breaks
+Japanese lyric processing: the tokenizer throws "Missing IPADIC resource"
+when it initializes, so only use it if Japanese support is not needed.
 --remove-autoeq drops the AutoEQ headphone correction catalog.
 """
 
@@ -60,6 +61,7 @@ def main():
     if args.strip_lines:
         strip_lines(args.root)
     if args.remove_japanese_dictionary:
+        print("warning: removing IPADIC breaks Japanese lyric processing")
         remove(args.root / "unknown/com/atilika/kuromoji/ipadic", "Japanese dictionary")
     if args.remove_autoeq:
         remove(args.root / "assets/autoeq", "AutoEQ catalog")

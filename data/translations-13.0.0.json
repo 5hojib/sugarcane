@@ -413,5 +413,7 @@
  "usb_stereo_balance": "Left/right balance",
  "usb_stereo_balance_value": "Left %1$d%% Right %2$d%%",
  "vivo_jovi_incar_lyrics": "vivo Jovi InCar lyrics",
- "volume_balance_tip": "Adjusts volume automatically from ReplayGain tags"
+ "volume_balance_tip": "Adjusts volume automatically from ReplayGain tags",
+ "play_all": "Play All",
+ "hide_song_s": "Hide %1$s? It will be removed from the play queue; the file, playlists, and playback history are kept."
 }
