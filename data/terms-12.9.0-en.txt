@@ -1,0 +1,48 @@
+Sugarcane Software Terms of Use
+Last updated: January 25, 2022
+
+1. About
+
+These license terms are an agreement between the developer (hereinafter "I") and you. By using this software, you indicate that you accept these terms. If you do not accept these terms, please do not use the software. Please read the content of these terms.
+
+2. Installation and Use Rights
+
+If your device runs a validly licensed copy of the software I developed (installed with the specified signature; please visit the online service for the specific version), you may run any number of copies of the software on that device.
+
+3. Internet-Based Services and Other Support Services
+
+Using certain features also means that you agree to our transmission of certain standard computer information in order to obtain the services. The software provides Internet-based services, and these services may be changed or discontinued at any time. In some cases, you will not receive additional notice when a connection is established. You may turn off this feature or not use the service (by disabling the relevant permissions in device permission management). Using this feature indicates that you agree to the transmission of this information.
+
+4. Support Services
+
+If the software is not provided as-is (for example, if its signature has been tampered with), I do not provide any support services for it.
+
+5. Mobile Device Information
+
+Using network protocols, computer information is sent to the corresponding systems, such as your network protocol address, operating system type, the name and version of the software you use, and the language code of the device on which the software is installed. This information is used to provide you with Internet-based services.
+
+6. Scope of License
+
+The software is licensed, not sold. This agreement only gives you some rights to use the software. I reserve all other rights. Unless applicable law gives you more rights despite this limitation, you may use the software only as expressly permitted in this agreement. When using the software as specified, you must comply with any technical limitations in the software that only allow you to use it in certain ways.
+The limitations are as follows:
+1. You may not circumvent any technical limitations in the software.
+2. You may not reverse engineer, decompile or disassemble the software, or tamper with the software's internal resource files. (Notwithstanding this limitation, if applicable law expressly permits such activities, this restriction does not apply, but only to the extent expressly permitted by applicable law.)
+3. You may not make more copies of the software than are permitted by this agreement or by applicable law (notwithstanding this limitation in this agreement).
+4. You may not rent, lease or lend the software.
+5. You may not transfer the software or this agreement to any third party.
+
+7. Granted Powers
+
+You may make backups for convenient reinstallation or publish this software for others to download.
+
+8. Entire Agreement
+
+This agreement, together with the terms for any supplements, updates, Internet-based services and support services you use, constitutes the entire agreement for the software and support services.
+
+9. Disclaimer of Warranty
+
+The software is licensed as-is. You bear the risk of using it. I provide no other express warranties, guarantees or conditions. Under the laws of your region, you may have other consumer rights that this agreement cannot change. To the extent permitted by your local law, I exclude implied warranties of merchantability, fitness for a particular purpose and non-infringement.
+
+10. Final Interpretation
+
+The final right of interpretation of these terms belongs to the developer.

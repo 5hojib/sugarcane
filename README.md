@@ -18,11 +18,11 @@ loss. Its version code (`2026122201`) is higher than the 12.9.0 build's
 
 | Release asset | Notes |
 | --- | --- |
-| `Sugarcane-13.0.0-2026122201-stable.apk` | Stable build with bundled Pro and Audiophile options locally available |
+| `Sugarcane-13.0.0-2026122201-stable.apk` | Stable lite build (see below) with bundled Pro and Audiophile options locally available |
 
 SHA-256:
 
-- Sugarcane stable build: `07a3cf12ef498c6d303abd63f2d17fa935a89649a1485da37e9798ef79cf076b`
+- Sugarcane stable build: `bb5593ed2d48a3ed56a3ae170015b32f3de60aced7582ba3d036477d165c88ee`
 
 `salt.keystore` remains in the source tree for reproducible rebuilds (alias
 `salt`, store/key password `saltpass`). Treat it as a public test key.
@@ -69,6 +69,21 @@ under user control: Morvanium auto-mix, USB exclusive output, reverse playback,
 visual effects, and similar options are available but are not forcibly switched
 on. Android permissions, device support, privacy consent, and hardware checks
 are also unchanged.
+
+## Lite build
+
+The published APK is a lite build (12.65 MB instead of 16.03 MB):
+
+- `.line` debug directives were stripped from the smali before assembly. The
+  app behaves the same, but crash stack traces no longer contain source line
+  numbers.
+- The Kuromoji IPADIC dictionary assets were removed. Japanese lyrics
+  readings, furigana, and romaji are unavailable; everything else is
+  unaffected.
+
+`scripts/make_lite.py` reproduces both removals (and can optionally drop the
+AutoEQ catalog). The full-debug tree is kept separately, so the validation
+tests still run against the unmodified smali.
 
 ## What changed
 
@@ -124,6 +139,50 @@ emulator or device was available in the build environment); the 12.6.0 base
 build previously passed an Android 11 startup smoke test. Static APK checks
 and CPU emulation separately verify the final payload and native validation
 routine.
+
+## Building from these sources
+
+The English base, translation overrides, DEX literal map, and legal text are
+checked into `data/`, so a rebuild does not depend on another machine's work
+directory:
+
+| File | Purpose |
+| --- | --- |
+| `data/english-12.9.0-strings.xml` | previous English resource baseline |
+| `data/translations-13.0.0.json` | 411 new and 10 changed 13.0.0 translations |
+| `data/dex-literals-12.9.0.json` | Chinese → English hardcoded DEX literals |
+| `data/terms-12.9.0-en.txt` | English legal text |
+
+Prerequisites: Java 17+, apktool 2.11.1, Android build-tools (`zipalign`,
+`apksigner`), Python 3.10+, and `unicorn==2.1.4` for the tests.
+
+Typical rebuild:
+
+```sh
+mkdir -p work
+apktool d -f -o work/source 13.0.0-2026122201-official-arm64-v8a.apk
+python3 scripts/prepare_source.py work
+
+python3 scripts/enable_local_features.py \
+  work/source/smali/androidx/media3/વ.smali work/source/smali/androidx/media3/u41.smali \
+  work/વ.smali work/u41.smali
+cp work/વ.smali work/source/smali/androidx/media3/વ.smali
+cp work/u41.smali work/source/smali/androidx/media3/u41.smali
+
+python3 scripts/fix_apk_validation.py \
+  work/source/lib/arm64-v8a/libexp82464.so previous-signed.apk work/libexp82464.so
+cp work/libexp82464.so work/source/lib/arm64-v8a/libexp82464.so
+
+python3 scripts/rebrand_sugarcane.py work/source work/source/smali
+cp -a work/source work/source-lite
+python3 scripts/make_lite.py work/source-lite --strip-lines --remove-japanese-dictionary
+SOURCE_DIR=source-lite scripts/build_apk.sh work Sugarcane-signed.apk
+```
+
+For future upstream versions, `scripts/check_translations.py` reports missing
+keys, placeholder mismatches, and remaining CJK text, and
+`scripts/dex_strings.py` decrypts the obfuscated DEX string pool constants used
+to locate feature-flag keys.
 
 ## Automated APK releases
 
@@ -201,9 +260,11 @@ python3 scripts/test_local_features.py \
    output, preserving the Japanese titles/label, encrypted string pools, and
    lyric-parser aliases. The local-feature and branding stages are then applied
    in sequence.
-4. Rebuild with apktool 2.11.1 (restoring the original 8-byte `classes100.dex`
-   placeholder, which apktool otherwise fills with a duplicate of the primary
-   DEX), `zipalign -p 4`, `apksigner` (v1 disabled, v2/v3 enabled).
+4. Make the lite tree (`make_lite.py`: strip `.line` directives and the
+   Kuromoji dictionary), then rebuild with apktool 2.11.1 (restoring the
+   original 8-byte `classes100.dex` placeholder, which apktool otherwise fills
+   with a duplicate of the primary DEX), `zipalign -p 4`, `apksigner` (v1
+   disabled, v2/v3 enabled).
 
 ## Install note
 
