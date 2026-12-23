@@ -13,17 +13,17 @@ rather than stored on the default branch.
 
 The package ID remains `com.salt.music`, and the public test signing key remains
 unchanged, so this APK updates the previous stable English build without data
-loss. Its version code (`2026122311`) is higher than the 12.9.0 build's
+loss. Its version code (`2026122313`) is higher than the 12.9.0 build's
 (`2026121004`), and it reports the version name `13.0.0-sugarcane` so the
 installed build can be identified in the app's About screen.
 
 | Release asset | Notes |
 | --- | --- |
-| `Sugarcane-13.0.0-2026122311-stable.apk` | Stable lite build (see below) with bundled Pro and Audiophile options locally available |
+| `Sugarcane-13.0.0-2026122313-stable.apk` | Stable lite build (see below) with bundled Pro and Audiophile options locally available |
 
 SHA-256:
 
-- Sugarcane stable build: `12ea872ec0f131abeea89f86fe2593f6114af6243cb9fe583376e0c2e6dca952`
+- Sugarcane stable build: `9e6f89176857380a50581b01aedf5740ffa088bba5cb2504f3994b40d7aa04e7`
 
 `salt.keystore` remains in the source tree for reproducible rebuilds (alias
 `salt`, store/key password `saltpass`). Treat it as a public test key.

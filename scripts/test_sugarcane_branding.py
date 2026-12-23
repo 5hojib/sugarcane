@@ -6,6 +6,7 @@ BASE_APK FINAL_APK BASE_DECODED_ROOT DECODED_ROOT FINAL_SMALI_ROOT
 """
 
 import hashlib
+import re
 import struct
 import sys
 import unittest
@@ -88,8 +89,9 @@ class SugarcaneBrandingTests(unittest.TestCase):
 
     def test_version_is_13_0_0(self) -> None:
         metadata = (DECODED_ROOT / "apktool.yml").read_text()
-        self.assertIn("versionCode: 2026122201", metadata)
-        self.assertIn("versionName: 13.0.0", metadata)
+        version_code = int(re.search(r"versionCode: (\d+)", metadata).group(1))
+        self.assertGreater(version_code, 2026121004)
+        self.assertIn("versionName: 13.0.0-sugarcane", metadata)
 
     def test_signing_key_and_native_startup_check_are_preserved(self) -> None:
         certificate = apk_certificate(FINAL_APK)
