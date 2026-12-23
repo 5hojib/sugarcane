@@ -183,6 +183,13 @@ python3 scripts/fix_apk_validation.py \
 cp work/libexp82464.so work/source/lib/arm64-v8a/libexp82464.so
 
 python3 scripts/rebrand_sugarcane.py work/source work/source/smali
+
+# Optional (pre-release builds): drop the lyrics-settings button at the
+# bottom of the player screen (the icon before the lyrics-source text).
+python3 scripts/remove_lyrics_settings_button.py \
+  work/source/smali/androidx/media3/nz2.smali work/nz2-no-lyrics-button.smali
+cp work/nz2-no-lyrics-button.smali work/source/smali/androidx/media3/nz2.smali
+
 cp -a work/source work/source-lite
 python3 scripts/make_lite.py work/source-lite --strip-lines
 SOURCE_DIR=source-lite scripts/build_apk.sh work Sugarcane-signed.apk
