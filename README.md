@@ -22,7 +22,7 @@ loss. Its version code (`2026122201`) is higher than the 12.9.0 build's
 
 SHA-256:
 
-- Sugarcane stable build: `370d4ad855179a0dbcc26211925a39a4d0108ab00867318ed3622095b9852b1a`
+- Sugarcane stable build: `07a3cf12ef498c6d303abd63f2d17fa935a89649a1485da37e9798ef79cf076b`
 
 `salt.keystore` remains in the source tree for reproducible rebuilds (alias
 `salt`, store/key password `saltpass`). Treat it as a public test key.
