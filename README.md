@@ -119,9 +119,10 @@ upstream URLs intentionally retain their original values.
 
 ## Known issues
 
-The notification desktop-lyrics button and the lyrics-source chip are still
-present. Attempts to remove them caused app crashes or missing Settings
-entries and were reverted; they need on-device testing before being retried.
+The notification desktop-lyrics button is still present; attempts to remove
+it caused app crashes or missing Settings entries and were reverted. The
+player lyrics-settings button and lyrics-source text are removed only by the
+optional pre-release step above; that removal still needs on-device testing.
 
 ## Verification
 
@@ -184,8 +185,8 @@ cp work/libexp82464.so work/source/lib/arm64-v8a/libexp82464.so
 
 python3 scripts/rebrand_sugarcane.py work/source work/source/smali
 
-# Optional (pre-release builds): drop the lyrics-settings button at the
-# bottom of the player screen (the icon before the lyrics-source text).
+# Optional (pre-release builds): drop the lyrics-settings button and the
+# lyrics-source text at the bottom of the player screen.
 python3 scripts/remove_lyrics_settings_button.py \
   work/source/smali/androidx/media3/nz2.smali work/nz2-no-lyrics-button.smali
 cp work/nz2-no-lyrics-button.smali work/source/smali/androidx/media3/nz2.smali
