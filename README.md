@@ -1,29 +1,29 @@
-# Sugarcane 13.0.0
+# Sugarcane 13.1.0
 
 English-localized and Sugarcane-branded rebuild of Salt Player, based on:
 
-- Original APK: `13.0.0-2026122201-official-arm64-v8a.apk`
-- SHA-256: `e76af7fe5c83c0386963a9f171628db015db0afa84ad3eeef6f3f2fa22e38d43`
+- Original APK: `13.1.0-2026122401-official-arm64-v8a.apk`
+- SHA-256: `c2353bb3ba39495aaa7061607b12a314a5885e73a715fccde1af60d059566a46`
 
 ## Downloads
 
 APK binaries are published in the
-[v13.0.0-stable release](https://github.com/5hojib/sugarcane/releases/tag/v13.0.0-stable)
+[v13.1.0-stable release](https://github.com/5hojib/sugarcane/releases/tag/v13.1.0-stable)
 rather than stored on the default branch.
 
 The package ID remains `com.salt.music`, and the public test signing key remains
 unchanged, so this APK updates the previous stable English build without data
-loss. Its version code (`2026122313`) is higher than the 12.9.0 build's
-(`2026121004`), and it reports the version name `13.0.0-sugarcane` so the
+loss. Its version code (`2026122501`) is higher than the 13.0.0 build's
+(`2026122313`), and it reports the version name `13.1.0-sugarcane` so the
 installed build can be identified in the app's About screen.
 
 | Release asset | Notes |
 | --- | --- |
-| `Sugarcane-13.0.0-2026122313-stable.apk` | Stable lite build (see below) with bundled Pro and Audiophile options locally available |
+| `Sugarcane-13.1.0-2026122501-stable.apk` | Stable lite build (see below) with bundled Pro and Audiophile options locally available; player lyrics button/source text removed, notification desktop-lyrics button hidden |
 
 SHA-256:
 
-- Sugarcane stable build: `9e6f89176857380a50581b01aedf5740ffa088bba5cb2504f3994b40d7aa04e7`
+- Sugarcane stable build: `55c979825b99c52acf85a7deef1328475e43f52eb1877e76f3702f655c8c5a59`
 
 `salt.keystore` remains in the source tree for reproducible rebuilds (alias
 `salt`, store/key password `saltpass`). Treat it as a public test key.
@@ -33,8 +33,8 @@ SHA-256:
 The first English rebuild installed successfully but was rejected when opened.
 `AudioConfig.getCacheVersion()` in `lib/arm64-v8a/libexp82464.so` still returned
 the original certificate's Android `Signature.hashCode()` (`0xba4870d3`), while
-the rebuild's certificate hash is `0x64219e6c`. In 13.0.0 the library bytes
-changed again (SHA-256
+the rebuild's certificate hash is `0x64219e6c`. In 13.1.0 the library bytes
+are unchanged from 13.0.0 (SHA-256
 `6b9058ba43320403787fad9b46dca5f4fd9903cd20d7c5dd7918c6fe571e8d00`), but the
 getter and the two constant-load instructions are at the same offsets
 (`0x1a1c`/`0x1a24`) with the same expected upstream hash.
@@ -44,7 +44,7 @@ load that expected value. It does not disable validation or change paid-feature
 logic; the Sugarcane branding changes are documented separately below.
 
 It uses the same package and signing key as the previous English build (with
-the 13.0.0 version code), so **install it over that build to preserve app
+the 13.1.0 version code), so **install it over that build to preserve app
 data**. The signing key was published with the first rebuild; treat it as a
 public test key, not a private or official developer credential.
 
@@ -73,7 +73,7 @@ are also unchanged.
 
 ## Lite build
 
-The published APK is a lite build (15.42 MB instead of 16.03 MB):
+The published APK is a lite build (15.07 MiB instead of 15.30 MiB):
 
 - `.line` debug directives were stripped from the smali before assembly. The
   app behaves the same, but crash stack traces no longer contain source line
@@ -90,11 +90,12 @@ tests still run against the unmodified smali.
 
 - Translated Chinese UI/format strings in `resources.arsc` to English: 936
   keys reused unchanged from the 12.9.0 English build, 10 re-translated after
-  upstream wording changes, and 411 new keys translated manually in 13.0.0
-  (1,357 keys total).
-- Rewrote 190 unique hardcoded Chinese string literals inside the DEX files
-  (212 occurrences), reusing the previous English mapping. All of them are in
-  the primary DEX in 13.0.0.
+  upstream wording changes, 411 new keys translated manually in 13.0.0, and
+  31 further new keys translated manually in 13.1.0 (1,388 keys total; no
+  13.0.0 values changed upstream).
+- Rewrote 191 unique hardcoded Chinese string literals inside the DEX files
+  (213 occurrences), reusing the previous English mapping plus one new
+  literal. All of them are in the primary DEX in 13.1.0.
 - Removed the `zh` resource/config locale directories, including the Compose
   `values-zh` asset, so Chinese locales fall back to the default English
   resources.
@@ -107,6 +108,10 @@ tests still run against the unmodified smali.
   icon in the notification, player, and settings.
 - Replaced human-facing Salt Player branding in resources, legal assets,
   hardcoded DEX strings, and native display text.
+- Removed the lyrics-settings button and the lyrics-source text (e.g.
+  "EMBEDDED") at the bottom of the player screen, and hid the desktop-lyrics
+  button in the media notification (left of Previous) by forcing its
+  show-setting off in the notification builder (see the build recipe below).
 
 Preserved as-is: Japanese song titles, the Japanese language label, the
 encrypted DEX string pools, shader source, and Chinese aliases/regexes used by
@@ -119,19 +124,18 @@ upstream URLs intentionally retain their original values.
 
 ## Known issues
 
-The notification desktop-lyrics button is still present in the stable build;
-attempts to remove it by deleting its notification action caused app crashes
-or missing Settings entries and were reverted. The optional pre-release step
-above hides it by forcing its show-setting off instead, and the player
-lyrics-settings button/source text removal likewise still needs on-device
-testing.
+Deleting the desktop-lyrics notification action outright caused crashes in
+earlier attempts; this build hides it by forcing its show-setting off, which
+keeps the compact-view indices correct. The stable build was not run through
+an emulator launch, so the player and notification removals still benefit
+from on-device confirmation.
 
 ## Verification
 
 - `apksigner verify`: v2 and v3 signatures valid.
 - `zipalign -c -p 4`: aligned.
 - Apktool/baksmali re-decodes all DEX files of the final APK without errors.
-- Resource strings: 1,357 keys, one remaining CJK value (the reverse-playback
+- Resource strings: 1,388 keys, one remaining CJK value (the reverse-playback
   example with song titles); `values-ug` has no remaining CJK values.
 - Five ARM64 regression tests execute the native hash getter with Unicorn,
   reproduce the previous certificate mismatch, and confirm the fixed getter
@@ -146,7 +150,7 @@ testing.
 - The primary DEX keeps `method_ids_size` at 65,536; upstream is DEX 035 and
   the apktool output is DEX 037 (supported by the app's minSdk 24).
 
-**Limit:** the 13.0.0 rebuild was not run through an emulator launch (no
+**Limit:** the 13.1.0 rebuild was not run through an emulator launch (no
 emulator or device was available in the build environment); the 12.6.0 base
 build previously passed an Android 11 startup smoke test. Static APK checks
 and CPU emulation separately verify the final payload and native validation
@@ -162,7 +166,9 @@ directory:
 | --- | --- |
 | `data/english-12.9.0-strings.xml` | previous English resource baseline |
 | `data/translations-13.0.0.json` | 411 new and 10 changed 13.0.0 translations |
+| `data/translations-13.1.0.json` | 31 new 13.1.0 translations |
 | `data/dex-literals-12.9.0.json` | Chinese → English hardcoded DEX literals |
+| `data/dex-literals-13.1.0.json` | one new 13.1.0 DEX literal |
 | `data/terms-12.9.0-en.txt` | English legal text |
 
 Prerequisites: Java 17+, apktool 2.11.1, Android build-tools (`zipalign`,
@@ -172,14 +178,14 @@ Typical rebuild:
 
 ```sh
 mkdir -p work
-apktool d -f -o work/source 13.0.0-2026122201-official-arm64-v8a.apk
+apktool d -f -o work/source 13.1.0-2026122401-official-arm64-v8a.apk
 python3 scripts/prepare_source.py work
 
 python3 scripts/enable_local_features.py \
-  work/source/smali/androidx/media3/વ.smali work/source/smali/androidx/media3/u41.smali \
-  work/વ.smali work/u41.smali
-cp work/વ.smali work/source/smali/androidx/media3/વ.smali
-cp work/u41.smali work/source/smali/androidx/media3/u41.smali
+  work/source/smali/androidx/media3/Ⴖ.smali work/source/smali/androidx/media3/q23.smali \
+  work/Ⴖ.smali work/q23.smali
+cp work/Ⴖ.smali work/source/smali/androidx/media3/Ⴖ.smali
+cp work/q23.smali work/source/smali/androidx/media3/q23.smali
 
 python3 scripts/fix_apk_validation.py \
   work/source/lib/arm64-v8a/libexp82464.so previous-signed.apk work/libexp82464.so
@@ -187,16 +193,16 @@ cp work/libexp82464.so work/source/lib/arm64-v8a/libexp82464.so
 
 python3 scripts/rebrand_sugarcane.py work/source work/source/smali
 
-# Optional (pre-release builds): drop the lyrics-settings button and the
-# lyrics-source text at the bottom of the player screen, and hide the
-# desktop-lyrics notification button (left of Previous) by forcing its
-# show-setting off in the notification builder.
+# Drop the lyrics-settings button and the lyrics-source text at the bottom
+# of the player screen, and hide the desktop-lyrics notification button
+# (left of Previous) by forcing its show-setting off in the notification
+# builder. Included in the stable build; omit both steps for a plain build.
 python3 scripts/remove_lyrics_settings_button.py \
-  work/source/smali/androidx/media3/nz2.smali work/nz2-no-lyrics-button.smali
-cp work/nz2-no-lyrics-button.smali work/source/smali/androidx/media3/nz2.smali
+  work/source/smali/androidx/media3/ze2.smali work/ze2-no-lyrics-button.smali
+cp work/ze2-no-lyrics-button.smali work/source/smali/androidx/media3/ze2.smali
 python3 scripts/remove_notification_desktop_lyrics_button.py \
-  work/source/smali/androidx/media3/kq2.smali work/kq2-no-desktop-lyrics.smali
-cp work/kq2-no-desktop-lyrics.smali work/source/smali/androidx/media3/kq2.smali
+  work/source/smali/androidx/media3/kt2.smali work/kt2-no-desktop-lyrics.smali
+cp work/kt2-no-desktop-lyrics.smali work/source/smali/androidx/media3/kt2.smali
 
 cp -a work/source work/source-lite
 python3 scripts/make_lite.py work/source-lite --strip-lines
@@ -262,7 +268,7 @@ the purchase-state setter:
 
 ```sh
 python3 scripts/enable_local_features.py \
-  વ-original.smali u41-original.smali વ-patched.smali u41-patched.smali
+  Ⴖ-original.smali q23-original.smali Ⴖ-patched.smali q23-patched.smali
 ```
 
 Replace both classes in the disassembly tree, assemble `classes.dex`, rebuild,
@@ -271,16 +277,16 @@ zipalign, and sign with the same key. To test the patch (after installing
 
 ```sh
 python3 scripts/test_local_features.py \
-  વ-original.smali વ-patched.smali u41-original.smali u41-patched.smali
+  Ⴖ-original.smali Ⴖ-patched.smali q23-original.smali q23-patched.smali
 ```
 
 ## Rebuild summary
 
 1. `apktool d` (full decode, smali 3.0.9) of the upstream APK.
-2. Merge/translate `res/values*/strings.xml` (1,357 keys: 936 reused, 10
-   re-translated, 411 translated manually; 272 Chinese `values-ug` fallbacks
+2. Merge/translate `res/values*/strings.xml` (1,388 keys: 1,357 carried over
+   from 13.0.0 plus 31 new in 13.1.0; 272 Chinese `values-ug` fallbacks
    replaced with the English defaults, `values-zh` removed).
-3. Patch 190 unique hardcoded DEX literals (212 occurrences) in the baksmali
+3. Patch 191 unique hardcoded DEX literals (213 occurrences) in the baksmali
    output, preserving the Japanese titles/label, encrypted string pools, and
    lyric-parser aliases. The local-feature and branding stages are then applied
    in sequence.
@@ -294,4 +300,4 @@ python3 scripts/test_local_features.py \
 The APK cannot upgrade an official installation because its signing key differs.
 Back up app data before uninstalling the official app. It updates the previous
 English/local-features rebuild because the package and signing key are unchanged
-(the 13.0.0 version code is higher than 12.9.0's).
+(the 13.1.0 version code is higher than 13.0.0's).

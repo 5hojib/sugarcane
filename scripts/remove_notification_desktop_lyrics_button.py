@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hide the desktop-lyrics button in the media notification.
 
-The notification builder (kq2.run) adds a desktop-lyrics action — left of
+The notification builder (kt2.run in 13.1.0; kq2 in 13.0.0) adds a desktop-lyrics action — left of
 the previous-track action — only when the
 "show_notification_desktop_lyrics_button" MMKV setting is on, and it picks
 the compact-view action indices from a second read of the same setting:
@@ -14,7 +14,7 @@ or method is added or removed. Apply this to the full-debug smali (before
 make_lite.py strips .line directives).
 
 Usage:
-    remove_notification_desktop_lyrics_button.py KQ2_SMALI OUTPUT_SMALI
+    remove_notification_desktop_lyrics_button.py KT2_SMALI OUTPUT_SMALI
 """
 
 import argparse
@@ -22,14 +22,14 @@ from pathlib import Path
 
 PATCHES = (
     (
-        """    invoke-virtual {v3, v8, v10}, Lcom/tencent/mmkv/MMKV;->Ԫ(Ljava/lang/String;Z)Z
+        """    invoke-virtual {v3, v8, v10}, Lcom/tencent/mmkv/MMKV;->ԫ(Ljava/lang/String;Z)Z
 
     .line 393
     .line 394
     .line 395
     move-result v3
 """,
-        """    invoke-virtual {v3, v8, v10}, Lcom/tencent/mmkv/MMKV;->Ԫ(Ljava/lang/String;Z)Z
+        """    invoke-virtual {v3, v8, v10}, Lcom/tencent/mmkv/MMKV;->ԫ(Ljava/lang/String;Z)Z
 
     .line 393
     .line 394
@@ -39,18 +39,18 @@ PATCHES = (
 """,
     ),
     (
-        """    invoke-virtual {v1, v8, v10}, Lcom/tencent/mmkv/MMKV;->Ԫ(Ljava/lang/String;Z)Z
+        """    invoke-virtual {v1, v8, v10}, Lcom/tencent/mmkv/MMKV;->ԫ(Ljava/lang/String;Z)Z
 
-    .line 623
-    .line 624
-    .line 625
+    .line 680
+    .line 681
+    .line 682
     move-result v1
 """,
-        """    invoke-virtual {v1, v8, v10}, Lcom/tencent/mmkv/MMKV;->Ԫ(Ljava/lang/String;Z)Z
+        """    invoke-virtual {v1, v8, v10}, Lcom/tencent/mmkv/MMKV;->ԫ(Ljava/lang/String;Z)Z
 
-    .line 623
-    .line 624
-    .line 625
+    .line 680
+    .line 681
+    .line 682
     move-result v1
     const/4 v1, 0x0
 """,

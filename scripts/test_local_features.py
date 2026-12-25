@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test the 13.0.0 local-defaults patch.
+"""Test the 13.1.0 local-defaults patch.
 
 The upstream primary DEX is exactly at the 65,536-method limit, so the patch
 must add instructions only. This interprets the changed methods as text and
@@ -55,12 +55,12 @@ class LocalFeatureTests(unittest.TestCase):
 
     def test_only_the_availability_methods_change(self):
         changed = {name for name in self.original if self.original[name] != self.patched[name]}
-        self.assertEqual(changed, {"<clinit>()V", "ࡠ(Z)V"})
+        self.assertEqual(changed, {"<clinit>()V", "ࡢ(Z)V"})
         changed = {
             name for name in self.original_setter
             if self.original_setter[name] != self.patched_setter[name]
         }
-        self.assertEqual(changed, {"ޠ(Landroidx/media3/uz3;Z)V"})
+        self.assertEqual(changed, {"ޟ(Landroidx/media3/e34;Z)V"})
 
     def test_three_flags_are_forced_true_when_loaded(self):
         before = instructions(self.original["<clinit>()V"])
@@ -78,9 +78,9 @@ class LocalFeatureTests(unittest.TestCase):
             self.assertEqual(after[index + 2], "const/4 v4, 0x0")
 
     def test_deactivation_cannot_turn_the_flags_off(self):
-        self.assertEqual(instructions(self.patched["ࡠ(Z)V"])[0], "const/4 p0, 0x1")
+        self.assertEqual(instructions(self.patched["ࡢ(Z)V"])[0], "const/4 p0, 0x1")
         self.assertEqual(
-            instructions(self.patched_setter["ޠ(Landroidx/media3/uz3;Z)V"])[0],
+            instructions(self.patched_setter["ޟ(Landroidx/media3/e34;Z)V"])[0],
             "const/4 p1, 0x1",
         )
 

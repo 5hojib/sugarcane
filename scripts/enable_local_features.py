@@ -6,6 +6,10 @@ credentials, feature settings, and Android permission checks are untouched.
 
 The upstream primary DEX is exactly at the 65,536-method limit, so this patch
 adds instructions only: it never adds a method.
+
+13.1.0 names: settings class androidx/media3/Ⴖ (holder androidx/media3/ǅ,
+flags loader androidx/media3/jo2.Ԫ, string decoder androidx/media3/ࠐ.ޙ);
+purchase setter androidx/media3/q23.ޟ(e34, Z).
 """
 
 import argparse
@@ -13,11 +17,11 @@ import hashlib
 from pathlib import Path
 
 
-BASELINE_SHA256 = "27e6ae5b561f75db820b78d3a3fddab2f30423b71c2e1bc33623fdf4b866f4be"
+BASELINE_SHA256 = "db8fa633c0ecdf3d91514fdcae99e723b05987a79a2a5c263879ad3d08b235cb"
 
 CALL = (
     "invoke-static {v1, v4}, "
-    "Landroidx/media3/hl2;->Ԫ(Ljava/lang/String;Z)Landroidx/media3/fw;"
+    "Landroidx/media3/jo2;->Ԫ(Ljava/lang/String;Z)Landroidx/media3/ri2;"
 )
 FORCED = (
     "const/4 v4, 0x1\n\n"
@@ -38,18 +42,18 @@ def enable_local_features(original):
         raise ValueError("Unexpected settings baseline; refusing to patch another build")
     text = original.decode("utf-8")
     # The three availability entries: salt_player_pro, salt_player_pro_purchased_2,
-    # audiophile_pack. Each is followed by hl2.Ԫ(key, false).
+    # audiophile_pack. Each is followed by jo2.Ԫ(key, false).
     anchors = [
-        "    sget-object v1, Landroidx/media3/ܛ;->Ԫ:Ljava/lang/String;\n\n"
+        "    sget-object v1, Landroidx/media3/ǅ;->Ԫ:Ljava/lang/String;\n\n"
         "    .line 27\n"
         f"    {CALL}\n\n"
         "    move-result-object v1",
-        "    sget-object v1, Landroidx/media3/ܛ;->ԫ:Ljava/lang/String;\n\n"
+        "    sget-object v1, Landroidx/media3/ǅ;->ԫ:Ljava/lang/String;\n\n"
         "    .line 29\n"
         f"    {CALL}\n\n"
         "    move-result-object v1",
-        "    const-wide v1, -0x40d39c615d35L\n\n"
-        "    invoke-static {v1, v2}, Landroidx/media3/y5;->ޙ(J)Ljava/lang/String;\n\n"
+        "    const-wide v1, -0x4fdd048eea03e47dL    # -8.196671477554865E-77\n\n"
+        "    invoke-static {v1, v2}, Landroidx/media3/ࠐ;->ޙ(J)Ljava/lang/String;\n\n"
         "    move-result-object v1\n\n"
         f"    {CALL}\n\n"
         "    move-result-object v1",
@@ -66,19 +70,19 @@ def enable_local_features(original):
     # Clamp the audiophile setter on.
     text = replace_once(
         text,
-        ".method public static ࡠ(Z)V\n    .locals 4\n",
-        ".method public static ࡠ(Z)V\n    .locals 4\n\n    const/4 p0, 0x1\n",
+        ".method public static ࡢ(Z)V\n    .locals 4\n",
+        ".method public static ࡢ(Z)V\n    .locals 4\n\n    const/4 p0, 0x1\n",
     )
     return text.encode("utf-8")
 
 
 def clamp_purchase_setter(text):
     text = text.decode("utf-8")
-    # u41.ޠ(uz3, Z) is the single setter for pro and pro_purchased_2.
+    # q23.ޟ(e34, Z) is the single setter for pro and pro_purchased_2.
     return replace_once(
         text,
-        ".method public static ޠ(Landroidx/media3/uz3;Z)V\n    .locals 3\n",
-        ".method public static ޠ(Landroidx/media3/uz3;Z)V\n    .locals 3\n\n    const/4 p1, 0x1\n",
+        ".method public static ޟ(Landroidx/media3/e34;Z)V\n    .locals 3\n",
+        ".method public static ޟ(Landroidx/media3/e34;Z)V\n    .locals 3\n\n    const/4 p1, 0x1\n",
     ).encode("utf-8")
 
 

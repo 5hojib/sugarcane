@@ -106,6 +106,7 @@ def main():
 
     english = {k: unbrand(v) for k, v in parse_raw(DATA / "english-12.9.0-strings.xml").items()}
     translations = json.loads((DATA / "translations-13.0.0.json").read_text())
+    translations.update(json.loads((DATA / "translations-13.1.0.json").read_text()))
     for key, value in translations.items():
         english[key] = xml_escape(value)
 
@@ -154,6 +155,7 @@ def main():
 
     # DEX literals
     pairs = json.loads((DATA / "dex-literals-12.9.0.json").read_text())
+    pairs.update(json.loads((DATA / "dex-literals-13.1.0.json").read_text()))
     pairs = {normalize_surrogates(k): normalize_surrogates(v) for k, v in pairs.items()}
     pairs["椒盐音乐 Salt Player"] = "Salt Player"
     print("dex pairs total", len(pairs))
@@ -183,7 +185,7 @@ def main():
     for value, locations in unmatched.items():
         print(f"  UNMATCHED len={len(value)} loc={locations[0]} :: {value[:100]!r}")
 
-    settings = src / "smali/androidx/media3/વ.smali"
+    settings = src / "smali/androidx/media3/Ⴖ.smali"
     if settings.is_file():
         digest = hashlib.sha256(settings.read_bytes()).hexdigest()
         print("Settings class sha after preparation:", digest)

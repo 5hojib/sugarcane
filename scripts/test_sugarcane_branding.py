@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for the final Sugarcane-branded 13.0.0 APK.
+"""Regression tests for the final Sugarcane-branded 13.1.0 APK.
 
 Requires unicorn==2.1.4 and five arguments:
 BASE_APK FINAL_APK BASE_DECODED_ROOT DECODED_ROOT FINAL_SMALI_ROOT
@@ -87,11 +87,11 @@ class SugarcaneBrandingTests(unittest.TestCase):
         self.assertEqual(final[:8], b"dex\n037\x00")
         self.assertEqual(struct.unpack_from("<I", final, 0x58)[0], 65536)
 
-    def test_version_is_13_0_0(self) -> None:
+    def test_version_is_13_1_0(self) -> None:
         metadata = (DECODED_ROOT / "apktool.yml").read_text()
         version_code = int(re.search(r"versionCode: (\d+)", metadata).group(1))
-        self.assertGreater(version_code, 2026121004)
-        self.assertIn("versionName: 13.0.0-sugarcane", metadata)
+        self.assertGreater(version_code, 2026122313)
+        self.assertIn("versionName: 13.1.0-sugarcane", metadata)
 
     def test_signing_key_and_native_startup_check_are_preserved(self) -> None:
         certificate = apk_certificate(FINAL_APK)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Decrypt or scan the obfuscated string literals in Salt Player smali.
 
-The decoder mirrors androidx/media3/y5;->ޙ(J)Ljava/lang/String; (13.0.0 names)
-and reads its four string pools from the decoded y5 static initializer.
+The decoder is the (J)Ljava/lang/String; method that multiplies by
+0x62a9d9ed799705f5 (androidx/media3/y5 in 13.0.0, androidx/media3/ࠐ in
+13.1.0); its four string pools come from its static initializer.
 
 Usage:
     dex_strings.py DECODED_ROOT decrypt VALUE [VALUE ...]
@@ -18,10 +19,10 @@ import sys
 from pathlib import Path
 
 MASK64 = (1 << 64) - 1
-CONST = re.compile(r"\s*const-wide(?:/32|/16)? ([vp]\d+), (-?0x[0-9a-fA-F]+)L?$")
+CONST = re.compile(r"\s*const-wide(?:/32|/16)? ([vp]\d+), (-?0x[0-9a-fA-F]+)L?\s*(?:#.*)?$")
 CALL = re.compile(
     r"\s*invoke-static \{([vp]\d+), ([vp]\d+)\}, "
-    r"Landroidx/media3/y5;->ޙ\(J\)Ljava/lang/String;"
+    r"Landroidx/media3/[^;]+;->ޙ\(J\)Ljava/lang/String;"
 )
 
 
@@ -78,10 +79,11 @@ def load_pools(decoder_smali):
 
 
 def find_decoder(root):
-    matches = sorted(Path(root).glob("smali*/androidx/media3/y5.smali"))
-    if not matches:
-        raise SystemExit(f"y5.smali not found under {root}")
-    return matches[0]
+    root = Path(root)
+    for path in sorted(root.glob("smali*/androidx/media3/*.smali")):
+        if "0x62a9d9ed799705f5" in path.read_text(errors="ignore"):
+            return path
+    raise SystemExit(f"string decoder not found under {root}")
 
 
 def decrypt(value, pools):
