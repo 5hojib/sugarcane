@@ -119,10 +119,12 @@ upstream URLs intentionally retain their original values.
 
 ## Known issues
 
-The notification desktop-lyrics button is still present; attempts to remove
-it caused app crashes or missing Settings entries and were reverted. The
-player lyrics-settings button and lyrics-source text are removed only by the
-optional pre-release step above; that removal still needs on-device testing.
+The notification desktop-lyrics button is still present in the stable build;
+attempts to remove it by deleting its notification action caused app crashes
+or missing Settings entries and were reverted. The optional pre-release step
+above hides it by forcing its show-setting off instead, and the player
+lyrics-settings button/source text removal likewise still needs on-device
+testing.
 
 ## Verification
 
@@ -186,10 +188,15 @@ cp work/libexp82464.so work/source/lib/arm64-v8a/libexp82464.so
 python3 scripts/rebrand_sugarcane.py work/source work/source/smali
 
 # Optional (pre-release builds): drop the lyrics-settings button and the
-# lyrics-source text at the bottom of the player screen.
+# lyrics-source text at the bottom of the player screen, and hide the
+# desktop-lyrics notification button (left of Previous) by forcing its
+# show-setting off in the notification builder.
 python3 scripts/remove_lyrics_settings_button.py \
   work/source/smali/androidx/media3/nz2.smali work/nz2-no-lyrics-button.smali
 cp work/nz2-no-lyrics-button.smali work/source/smali/androidx/media3/nz2.smali
+python3 scripts/remove_notification_desktop_lyrics_button.py \
+  work/source/smali/androidx/media3/kq2.smali work/kq2-no-desktop-lyrics.smali
+cp work/kq2-no-desktop-lyrics.smali work/source/smali/androidx/media3/kq2.smali
 
 cp -a work/source work/source-lite
 python3 scripts/make_lite.py work/source-lite --strip-lines
